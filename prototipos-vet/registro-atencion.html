@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Registro de Atención</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="dashboard-veterinario.html" class="sidebar-logo">
+                🐾 VetCare
+            </a>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard-veterinario.html" class="nav-item">
+                    <i>📊</i> Dashboard
+                </a>
+                <a href="registro-atencion.html" class="nav-item active">
+                    <i>🩺</i> Atenciones
+                </a>
+                <a href="generar-receta.html" class="nav-item">
+                    <i>💊</i> Recetas
+                </a>
+                <a href="busqueda.html" class="nav-item">
+                    <i>🔍</i> Búsqueda
+                </a>
+            </nav>
+            
+            <div style="margin-top: auto; padding-top: var(--space-lg); border-top: 1px solid var(--gray-200);">
+                <a href="#" class="nav-item">
+                    <i>⚙️</i> Mi Perfil
+                </a>
+                <a href="login.html" class="nav-item" onclick="cerrarSesion()">
+                    <i>🚪</i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <div class="breadcrumb-item">
+                    <a href="dashboard-veterinario.html">Dashboard</a>
+                </div>
+                <div class="breadcrumb-item">
+                    <a href="#">Atenciones</a>
+                </div>
+                <div class="breadcrumb-item">
+                    Nueva Atención
+                </div>
+            </div>
+
+            <h1>Nueva Atención Veterinaria</h1>
+
+            <!-- Panel de Información del Paciente -->
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div>
+                        <h2 style="color: white; margin-bottom: var(--space-md);">🐕 Rocky</h2>
+                        <p style="margin-bottom: var(--space-sm);"><strong>Raza:</strong> Golden Retriever | <strong>Edad:</strong> 3 años | <strong>Sexo:</strong> Macho</p>
+                        <p style="margin-bottom: var(--space-sm);"><strong>Chip:</strong> 982000123456789</p>
+                        <p style="margin-bottom: 0;"><strong>👤 Dueño:</strong> Juan Carlos Pérez González (12.345.678-9)</p>
+                        <p><strong>📞</strong> +56 9 1234 5678 | <strong>✉️</strong> jperez@email.com</p>
+                    </div>
+                    <div>
+                        <a href="ficha-clinica.html" class="btn" style="background: white; color: var(--primary);">Ver Historial Completo</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Últimas Atenciones (Colapsable) -->
+            <div class="card">
+                <div class="card-header" style="cursor: pointer;" onclick="toggleUltimasAtenciones()">
+                    <h3 class="card-title">📋 Últimas Atenciones <span id="toggleIcon">▼</span></h3>
+                </div>
+                <div id="ultimasAtenciones" style="display: none;">
+                    <div style="padding: var(--space-md); border-bottom: 1px solid var(--gray-200);">
+                        <p style="margin-bottom: var(--space-sm);"><strong>15/09/2025</strong> - Dr. Rodríguez</p>
+                        <p style="margin-bottom: var(--space-sm); color: var(--gray-600);">Diagnóstico: Vacunación antirrábica</p>
+                        <p style="margin-bottom: 0; color: var(--gray-600);">Tratamiento: Vacuna antirrábica administrada. Próximo refuerzo en 1 año.</p>
+                    </div>
+                    <div style="padding: var(--space-md);">
+                        <p style="margin-bottom: var(--space-sm);"><strong>10/06/2025</strong> - Dra. López</p>
+                        <p style="margin-bottom: var(--space-sm); color: var(--gray-600);">Diagnóstico: Control general de salud</p>
+                        <p style="margin-bottom: 0; color: var(--gray-600);">Tratamiento: Paciente en buen estado general. Peso: 32kg. Desparasitación interna.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formulario de Atención -->
+            <form id="atencionForm">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Registro de Atención</h3>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="diagnostico">Diagnóstico</label>
+                        <textarea 
+                            id="diagnostico" 
+                            name="diagnostico" 
+                            class="form-control" 
+                            rows="4"
+                            placeholder="Describa el diagnóstico de la consulta..."
+                            required
+                        ></textarea>
+                        <span class="form-error" id="diagnosticoError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="tratamiento">Tratamiento</label>
+                        <textarea 
+                            id="tratamiento" 
+                            name="tratamiento" 
+                            class="form-control" 
+                            rows="5"
+                            placeholder="Describa el tratamiento prescrito, dosis, duración..."
+                            required
+                        ></textarea>
+                        <span class="form-error" id="tratamientoError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="observaciones">Observaciones</label>
+                        <textarea 
+                            id="observaciones" 
+                            name="observaciones" 
+                            class="form-control" 
+                            rows="3"
+                            placeholder="Observaciones adicionales (opcional)..."
+                        ></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="fechaControl">Fecha de Control (Opcional)</label>
+                        <input 
+                            type="date" 
+                            id="fechaControl" 
+                            name="fechaControl" 
+                            class="form-control"
+                            min=""
+                        >
+                        <span class="form-help">Programar fecha de control si es necesario</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">Veterinario</label>
+                        <input 
+                            type="text" 
+                            id="veterinario" 
+                            class="form-control" 
+                            value="Dr. Carlos Rodríguez"
+                            readonly
+                            style="background-color: var(--gray-100);"
+                        >
+                    </div>
+
+                    <div class="form-check">
+                        <input 
+                            type="checkbox" 
+                            id="generarReceta" 
+                            name="generarReceta" 
+                            class="form-check-input"
+                        >
+                        <label class="form-check-label" for="generarReceta">
+                            Generar receta después de guardar
+                        </label>
+                    </div>
+
+                    <div style="background-color: var(--gray-50); padding: var(--space-md); border-radius: var(--radius-md); margin-top: var(--space-lg);">
+                        <p style="margin: 0; font-size: 14px; color: var(--gray-600);">
+                            💾 <strong>Autoguardado:</strong> Los cambios se guardan automáticamente cada 2 minutos
+                        </p>
+                    </div>
+
+                    <div style="display: flex; gap: var(--space-md); justify-content: flex-end; margin-top: var(--space-xl);">
+                        <a href="dashboard-veterinario.html" class="btn btn-secondary">Cancelar</a>
+                        <button type="submit" class="btn btn-success" id="btnGuardar">Guardar Atención</button>
+                    </div>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <!-- Modal de Éxito -->
+    <div class="modal-overlay" id="modalExito">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">✅ Atención Registrada Exitosamente</h3>
+            </div>
+            <div class="modal-body">
+                <p style="text-align: center; font-size: 18px; margin: var(--space-lg) 0;">
+                    La atención para <strong>Rocky</strong> ha sido registrada correctamente.
+                </p>
+                <div style="text-align: center;">
+                    <p><strong>Fecha:</strong> <span id="resumenFecha"></span></p>
+                    <p><strong>Diagnóstico:</strong> <span id="resumenDiagnostico"></span></p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="window.location.href='dashboard-veterinario.html'">Volver al Dashboard</button>
+                <button class="btn btn-primary" onclick="irAReceta()">Generar Receta</button>
+                <button class="btn btn-success" onclick="window.location.href='registro-atencion.html'">Nueva Atención</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/validaciones.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            verificarAutenticacion();
+            
+            // Establecer fecha mínima para control (hoy)
+            const hoy = new Date().toISOString().split('T')[0];
+            document.getElementById('fechaControl').min = hoy;
+            
+            // Autoguardado cada 2 minutos
+            let autoguardadoInterval = setInterval(autoguardar, 120000);
+            
+            // Manejar envío del formulario
+            document.getElementById('atencionForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                guardarAtencion();
+            });
+        });
+
+        function toggleUltimasAtenciones() {
+            const contenido = document.getElementById('ultimasAtenciones');
+            const icono = document.getElementById('toggleIcon');
+            
+            if (contenido.style.display === 'none') {
+                contenido.style.display = 'block';
+                icono.textContent = '▲';
+            } else {
+                contenido.style.display = 'none';
+                icono.textContent = '▼';
+            }
+        }
+
+        function autoguardar() {
+            const diagnostico = document.getElementById('diagnostico').value;
+            const tratamiento = document.getElementById('tratamiento').value;
+            
+            if (diagnostico || tratamiento) {
+                // Guardar en sessionStorage
+                sessionStorage.setItem('atencion_borrador', JSON.stringify({
+                    diagnostico: diagnostico,
+                    tratamiento: tratamiento,
+                    observaciones: document.getElementById('observaciones').value,
+                    fechaControl: document.getElementById('fechaControl').value
+                }));
+                
+                mostrarNotificacion('Borrador guardado automáticamente', 'info');
+            }
+        }
+
+        function guardarAtencion() {
+            const diagnostico = document.getElementById('diagnostico').value.trim();
+            const tratamiento = document.getElementById('tratamiento').value.trim();
+            
+            // Validaciones
+            if (!diagnostico) {
+                mostrarError('diagnostico', 'El diagnóstico es obligatorio');
+                return;
+            }
+            
+            if (!tratamiento) {
+                mostrarError('tratamiento', 'El tratamiento es obligatorio');
+                return;
+            }
+            
+            const btnGuardar = document.getElementById('btnGuardar');
+            btnGuardar.disabled = true;
+            btnGuardar.innerHTML = 'Guardando... <span class="spinner"></span>';
+            
+            // Simular guardado
+            setTimeout(() => {
+                const fechaAtencion = new Date();
+                
+                // Guardar en sessionStorage
+                const atenciones = JSON.parse(sessionStorage.getItem('atenciones') || '[]');
+                atenciones.push({
+                    fecha: fechaAtencion.toISOString(),
+                    mascota: 'Rocky',
+                    dueno: 'Juan Pérez',
+                    diagnostico: diagnostico,
+                    tratamiento: tratamiento,
+                    observaciones: document.getElementById('observaciones').value,
+                    fechaControl: document.getElementById('fechaControl').value,
+                    veterinario: 'Dr. Carlos Rodríguez'
+                });
+                sessionStorage.setItem('atenciones', JSON.stringify(atenciones));
+                
+                // Limpiar borrador
+                sessionStorage.removeItem('atencion_borrador');
+                
+                // Mostrar resumen en modal
+                document.getElementById('resumenFecha').textContent = formatearFecha(fechaAtencion);
+                document.getElementById('resumenDiagnostico').textContent = diagnostico.substring(0, 100) + '...';
+                
+                mostrarModal('modalExito');
+                
+                btnGuardar.disabled = false;
+                btnGuardar.innerHTML = 'Guardar Atención';
+            }, 2000);
+        }
+
+        function irAReceta() {
+            const generarReceta = document.getElementById('generarReceta').checked;
+            if (generarReceta) {
+                window.location.href = 'generar-receta.html';
+            } else {
+                ocultarModal('modalExito');
+            }
+        }
+    </script>
+</body>
+</html>

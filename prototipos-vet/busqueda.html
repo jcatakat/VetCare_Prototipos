@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Búsqueda de Pacientes</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Sidebar (dinámico según rol) -->
+        <aside class="sidebar" id="sidebar">
+            <a href="#" class="sidebar-logo" id="logoLink">
+                🐾 VetCare
+            </a>
+            
+            <nav class="sidebar-nav" id="navMenu">
+                <!-- Se llenará dinámicamente según el rol -->
+            </nav>
+            
+            <div style="margin-top: auto; padding-top: var(--space-lg); border-top: 1px solid var(--gray-200);">
+                <a href="#" class="nav-item">
+                    <i>⚙️</i> Mi Perfil
+                </a>
+                <a href="login.html" class="nav-item" onclick="cerrarSesion()">
+                    <i>🚪</i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <h1>Búsqueda de Pacientes</h1>
+
+            <!-- Barra de Búsqueda -->
+            <div class="card">
+                <div class="form-group">
+                    <label class="form-label" for="busqueda">
+                        🔍 Buscar por RUT del dueño, nombre de mascota o N° de chip
+                    </label>
+                    <div style="display: flex; gap: var(--space-md);">
+                        <input 
+                            type="text" 
+                            id="busqueda" 
+                            class="form-control" 
+                            placeholder="Ingrese RUT, nombre o N° de chip..."
+                            style="flex: 1;"
+                        >
+                        <button class="btn btn-primary" onclick="buscarPaciente()">Buscar</button>
+                    </div>
+                </div>
+
+                <!-- Filtros Avanzados (Colapsable) -->
+                <div style="margin-top: var(--space-lg);">
+                    <button class="btn btn-link" onclick="toggleFiltros()" style="padding: 0;">
+                        <span id="filtrosTexto">▼ Mostrar filtros avanzados</span>
+                    </button>
+                </div>
+
+                <div id="filtrosAvanzados" class="hidden" style="margin-top: var(--space-md); padding-top: var(--space-md); border-top: 1px solid var(--gray-200);">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md);">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="filtroEspecie">Especie</label>
+                            <select id="filtroEspecie" class="form-control">
+                                <option value="">Todas</option>
+                                <option value="Canino">Canino</option>
+                                <option value="Felino">Felino</option>
+                                <option value="Ave">Ave</option>
+                                <option value="Roedor">Roedor</option>
+                                <option value="Reptil">Reptil</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="filtroRaza">Raza</label>
+                            <input 
+                                type="text" 
+                                id="filtroRaza" 
+                                class="form-control" 
+                                placeholder="Ej: Golden Retriever"
+                            >
+                        </div>
+
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label class="form-label" for="filtroVeterinario">Veterinario</label>
+                            <select id="filtroVeterinario" class="form-control">
+                                <option value="">Todos</option>
+                                <option value="dr-rodriguez">Dr. Rodríguez</option>
+                                <option value="dra-lopez">Dra. López</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn btn-secondary" onclick="aplicarFiltros()" style="margin-top: var(--space-md);">
+                        Aplicar Filtros
+                    </button>
+                </div>
+            </div>
+
+            <!-- Resultados de Búsqueda -->
+            <div id="resultadosBusqueda">
+                <!-- Estado inicial: Sin búsqueda -->
+                <div id="estadoInicial" class="card" style="text-align: center; padding: var(--space-2xl);">
+                    <div style="font-size: 64px; margin-bottom: var(--space-md);">🔍</div>
+                    <h3>Buscar Paciente</h3>
+                    <p class="text-muted">Ingrese RUT, nombre de mascota o número de chip para buscar</p>
+                </div>
+
+                <!-- Estado: Cargando -->
+                <div id="estadoCargando" class="card hidden" style="text-align: center; padding: var(--space-2xl);">
+                    <div class="spinner" style="width: 48px; height: 48px; margin: 0 auto var(--space-md);"></div>
+                    <p>Buscando pacientes...</p>
+                </div>
+
+                <!-- Estado: Sin resultados -->
+                <div id="estadoSinResultados" class="card hidden" style="text-align: center; padding: var(--space-2xl);">
+                    <div style="font-size: 64px; margin-bottom: var(--space-md);">😞</div>
+                    <h3>No se encontraron resultados</h3>
+                    <p class="text-muted">Intente con otros términos de búsqueda</p>
+                </div>
+
+                <!-- Estado: Resultados -->
+                <div id="estadoResultados" class="hidden">
+                    <h2>Resultados de Búsqueda (<span id="cantidadResultados">0</span>)</h2>
+
+                    <!-- Resultado 1 -->
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3 style="color: var(--primary); margin-bottom: var(--space-sm);">🐕 Rocky</h3>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Raza:</strong> Golden Retriever | <strong>Edad:</strong> 3 años | <strong>Sexo:</strong> Macho</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Chip:</strong> 982000123456789</p>
+                                <p style="margin-bottom: var(--space-sm); color: var(--gray-600);">
+                                    <strong>👤 Dueño:</strong> Juan Carlos Pérez González (12.345.678-9)
+                                </p>
+                                <p style="margin-bottom: 0; color: var(--gray-600);">
+                                    <strong>Última atención:</strong> 18/11/2025 - Dr. Rodríguez
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: var(--space-sm);">
+                                <a href="ficha-clinica.html" class="btn btn-secondary">Ver Ficha</a>
+                                <a href="ficha-clinica.html#historial" class="btn btn-primary">Ver Historial</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado 2 -->
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3 style="color: var(--primary); margin-bottom: var(--space-sm);">🐕 Rocky Jr.</h3>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Raza:</strong> Labrador | <strong>Edad:</strong> 1 año | <strong>Sexo:</strong> Macho</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Chip:</strong> 982000987654321</p>
+                                <p style="margin-bottom: var(--space-sm); color: var(--gray-600);">
+                                    <strong>👤 Dueño:</strong> María López González (98.765.432-1)
+                                </p>
+                                <p style="margin-bottom: 0; color: var(--gray-600);">
+                                    <strong>Última atención:</strong> 10/11/2025 - Dra. López
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: var(--space-sm);">
+                                <a href="ficha-clinica.html" class="btn btn-secondary">Ver Ficha</a>
+                                <a href="ficha-clinica.html#historial" class="btn btn-primary">Ver Historial</a>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Resultado 3 -->
+                    <div class="card">
+                        <div style="display: flex; justify-content: space-between; align-items: start;">
+                            <div style="flex: 1;">
+                                <h3 style="color: var(--primary); margin-bottom: var(--space-sm);">🐱 Luna</h3>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Raza:</strong> Persa | <strong>Edad:</strong> 2 años | <strong>Sexo:</strong> Hembra</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Chip:</strong> 982000555444333</p>
+                                <p style="margin-bottom: var(--space-sm); color: var(--gray-600);">
+                                    <strong>👤 Dueño:</strong> Ana Silva Muñoz (15.555.666-7)
+                                </p>
+                                <p style="margin-bottom: 0; color: var(--gray-600);">
+                                    <strong>Última atención:</strong> 05/11/2025 - Dr. Rodríguez
+                                </p>
+                            </div>
+                            <div style="display: flex; gap: var(--space-sm);">
+                                <a href="ficha-clinica.html" class="btn btn-secondary">Ver Ficha</a>
+                                <a href="ficha-clinica.html#historial" class="btn btn-primary">Ver Historial</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const usuario = verificarAutenticacion();
+            if (!usuario) return;
+
+            // Configurar navegación según rol
+            const navMenu = document.getElementById('navMenu');
+            const logoLink = document.getElementById('logoLink');
+
+            if (usuario.rol === 'asistente') {
+                logoLink.href = 'dashboard-asistente.html';
+                navMenu.innerHTML = `
+                    <a href="dashboard-asistente.html" class="nav-item">
+                        <i>📊</i> Dashboard
+                    </a>
+                    <a href="crear-ficha.html" class="nav-item">
+                        <i>📋</i> Fichas
+                    </a>
+                    <a href="agenda.html" class="nav-item">
+                        <i>📅</i> Agenda
+                    </a>
+                    <a href="busqueda.html" class="nav-item active">
+                        <i>🔍</i> Búsqueda
+                    </a>
+                `;
+            } else if (usuario.rol === 'veterinario') {
+                logoLink.href = 'dashboard-veterinario.html';
+                navMenu.innerHTML = `
+                    <a href="dashboard-veterinario.html" class="nav-item">
+                        <i>📊</i> Dashboard
+                    </a>
+                    <a href="registro-atencion.html" class="nav-item">
+                        <i>🩺</i> Atenciones
+                    </a>
+                    <a href="generar-receta.html" class="nav-item">
+                        <i>💊</i> Recetas
+                    </a>
+                    <a href="busqueda.html" class="nav-item active">
+                        <i>🔍</i> Búsqueda
+                    </a>
+                `;
+            }
+
+            // Buscar al presionar Enter
+            document.getElementById('busqueda').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    buscarPaciente();
+                }
+            });
+        });
+
+        function toggleFiltros() {
+            const filtros = document.getElementById('filtrosAvanzados');
+            const texto = document.getElementById('filtrosTexto');
+
+            if (filtros.classList.contains('hidden')) {
+                filtros.classList.remove('hidden');
+                texto.textContent = '▲ Ocultar filtros avanzados';
+            } else {
+                filtros.classList.add('hidden');
+                texto.textContent = '▼ Mostrar filtros avanzados';
+            }
+        }
+
+        function buscarPaciente() {
+            const termino = document.getElementById('busqueda').value.trim();
+
+            if (!termino) {
+                alert('Por favor ingrese un término de búsqueda');
+                return;
+            }
+
+            // Ocultar todos los estados
+            document.getElementById('estadoInicial').classList.add('hidden');
+            document.getElementById('estadoCargando').classList.remove('hidden');
+            document.getElementById('estadoSinResultados').classList.add('hidden');
+            document.getElementById('estadoResultados').classList.add('hidden');
+
+            // Simular búsqueda
+            setTimeout(() => {
+                document.getElementById('estadoCargando').classList.add('hidden');
+
+                // Si el término contiene "rocky" o "12.345", mostrar resultados
+                if (termino.toLowerCase().includes('rocky') || termino.includes('12.345') || termino.includes('982000')) {
+                    document.getElementById('estadoResultados').classList.remove('hidden');
+                    document.getElementById('cantidadResultados').textContent = '3';
+                } else {
+                    document.getElementById('estadoSinResultados').classList.remove('hidden');
+                }
+            }, 1500);
+        }
+
+        function aplicarFiltros() {
+            mostrarNotificacion('Filtros aplicados', 'info');
+            buscarPaciente();
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Ficha Clínica</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .tabs {
+            display: flex;
+            border-bottom: 2px solid var(--gray-200);
+            margin-bottom: var(--space-lg);
+            gap: var(--space-md);
+        }
+
+        .tab {
+            padding: var(--space-md) var(--space-lg);
+            background: none;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            color: var(--gray-600);
+            border-bottom: 3px solid transparent;
+            transition: var(--transition);
+        }
+
+        .tab:hover {
+            color: var(--primary);
+        }
+
+        .tab.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .timeline {
+            position: relative;
+            padding-left: var(--space-xl);
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: var(--gray-200);
+        }
+
+        .timeline-item {
+            position: relative;
+            margin-bottom: var(--space-xl);
+        }
+
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -28px;
+            top: 4px;
+            width: 16px;
+            height: 16px;
+            border-radius: 50%;
+            background: var(--primary);
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px var(--primary);
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <a href="#" class="sidebar-logo" id="logoLink">
+                🐾 VetCare
+            </a>
+            
+            <nav class="sidebar-nav" id="navMenu">
+                <!-- Se llenará dinámicamente -->
+            </nav>
+            
+            <div style="margin-top: auto; padding-top: var(--space-lg); border-top: 1px solid var(--gray-200);">
+                <a href="#" class="nav-item">
+                    <i>⚙️</i> Mi Perfil
+                </a>
+                <a href="login.html" class="nav-item" onclick="cerrarSesion()">
+                    <i>🚪</i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <!-- Breadcrumb -->
+            <div class="breadcrumb">
+                <div class="breadcrumb-item">
+                    <a href="#" id="dashboardLink">Dashboard</a>
+                </div>
+                <div class="breadcrumb-item">
+                    <a href="busqueda.html">Búsqueda</a>
+                </div>
+                <div class="breadcrumb-item">
+                    Ficha Clínica
+                </div>
+            </div>
+
+            <!-- Encabezado de Ficha -->
+            <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                <div style="display: flex; justify-content: space-between; align-items: start;">
+                    <div style="flex: 1;">
+                        <h1 style="color: white; margin-bottom: var(--space-md);">🐕 Rocky</h1>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: var(--space-md);">
+                            <div>
+                                <p style="margin-bottom: var(--space-sm); opacity: 0.9;">Ficha N°</p>
+                                <p style="font-size: 18px; font-weight: 600; margin: 0;">FIC-00001</p>
+                            </div>
+                            <div>
+                                <p style="margin-bottom: var(--space-sm); opacity: 0.9;">Raza</p>
+                                <p style="font-size: 18px; font-weight: 600; margin: 0;">Golden Retriever</p>
+                            </div>
+                            <div>
+                                <p style="margin-bottom: var(--space-sm); opacity: 0.9;">Edad</p>
+                                <p style="font-size: 18px; font-weight: 600; margin: 0;">3 años</p>
+                            </div>
+                            <div>
+                                <p style="margin-bottom: var(--space-sm); opacity: 0.9;">Sexo</p>
+                                <p style="font-size: 18px; font-weight: 600; margin: 0;">Macho</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: var(--space-sm);">
+                        <button class="btn" style="background: white; color: var(--primary);" onclick="window.print()">🖨️ Imprimir</button>
+                        <button class="btn" style="background: white; color: var(--primary);">💾 Exportar PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tabs -->
+            <div class="tabs">
+                <button class="tab active" onclick="cambiarTab('resumen')">📊 Resumen</button>
+                <button class="tab" onclick="cambiarTab('historial')">📋 Historial</button>
+                <button class="tab" onclick="cambiarTab('recetas')">💊 Recetas</button>
+                <button class="tab" onclick="cambiarTab('documentos')">📎 Documentos</button>
+            </div>
+
+            <!-- Tab: Resumen -->
+            <div id="tab-resumen" class="tab-content active">
+                <!-- Datos del Paciente -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Datos del Paciente</h3>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-lg);">
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Nombre</p>
+                            <p style="font-weight: 600; margin: 0;">Rocky</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Especie</p>
+                            <p style="font-weight: 600; margin: 0;">Canino</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Raza</p>
+                            <p style="font-weight: 600; margin: 0;">Golden Retriever</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Sexo</p>
+                            <p style="font-weight: 600; margin: 0;">Macho</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Edad</p>
+                            <p style="font-weight: 600; margin: 0;">3 años</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Peso Actual</p>
+                            <p style="font-weight: 600; margin: 0;">32 kg</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">N° de Chip</p>
+                            <p style="font-weight: 600; margin: 0;">982000123456789</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Fecha de Registro</p>
+                            <p style="font-weight: 600; margin: 0;">15/03/2023</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Datos del Dueño -->
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="card-title">Datos del Dueño</h3>
+                        <a href="modificar-datos-dueno.html" class="btn btn-secondary" style="padding: 6px 12px; min-width: auto;">✏️ Editar</a>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--space-lg);">
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Nombre Completo</p>
+                            <p style="font-weight: 600; margin: 0;">Juan Carlos Pérez González</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">RUT</p>
+                            <p style="font-weight: 600; margin: 0;">12.345.678-9</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Email</p>
+                            <p style="font-weight: 600; margin: 0;">jperez@email.com</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Teléfono 1</p>
+                            <p style="font-weight: 600; margin: 0;">+56 9 1234 5678</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Teléfono 2</p>
+                            <p style="font-weight: 600; margin: 0;">+56 2 2345 6789</p>
+                        </div>
+                        <div>
+                            <p class="text-muted" style="margin-bottom: var(--space-sm);">Dirección</p>
+                            <p style="font-weight: 600; margin: 0;">Calle Ejemplo 123, Santiago</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Veterinario a Cargo -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Veterinario a Cargo</h3>
+                    </div>
+                    <p style="font-weight: 600; margin: 0;">Dr. Carlos Rodríguez</p>
+                    <p class="text-muted" style="margin: 0;">Registro Profesional: MV-12345</p>
+                </div>
+
+                <!-- Última Atención -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Última Atención</h3>
+                    </div>
+                    
+                    <div style="background: var(--gray-50); padding: var(--space-lg); border-radius: var(--radius-md); border-left: 4px solid var(--primary);">
+                        <p style="margin-bottom: var(--space-sm);"><strong>Fecha:</strong> 18/11/2025</p>
+                        <p style="margin-bottom: var(--space-sm);"><strong>Veterinario:</strong> Dr. Carlos Rodríguez</p>
+                        <p style="margin-bottom: var(--space-sm);"><strong>Diagnóstico:</strong> Gastritis aguda</p>
+                        <p style="margin-bottom: var(--space-sm);"><strong>Tratamiento:</strong> Omeprazol 20mg cada 12 horas por 7 días. Metoclopramida 10mg cada 8 horas por 5 días.</p>
+                        <p style="margin-bottom: var(--space-sm);"><strong>Observaciones:</strong> Dieta blanda durante 7 días. Control en 10 días.</p>
+                        <p style="margin: 0;"><strong>Próximo Control:</strong> 28/11/2025</p>
+                    </div>
+                </div>
+
+                <!-- Alertas -->
+                <div class="alert alert-warning">
+                    ⚠️ Próximo control programado para el 28/11/2025
+                </div>
+            </div>
+
+            <!-- Tab: Historial -->
+            <div id="tab-historial" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Historial de Atenciones</h3>
+                    </div>
+
+                    <div class="timeline">
+                        <!-- Atención 1 -->
+                        <div class="timeline-item">
+                            <div class="card" style="margin: 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-md);">
+                                    <div>
+                                        <h4 style="color: var(--primary); margin-bottom: var(--space-sm);">18/11/2025</h4>
+                                        <p class="text-muted" style="margin: 0;">Dr. Carlos Rodríguez</p>
+                                    </div>
+                                    <button class="btn btn-secondary" style="padding: 6px 12px; min-width: auto;">Ver Detalle</button>
+                                </div>
+                                
+                                <p style="margin-bottom: var(--space-sm);"><strong>Diagnóstico:</strong> Gastritis aguda</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Tratamiento:</strong> Omeprazol 20mg cada 12 horas por 7 días. Metoclopramida 10mg cada 8 horas por 5 días.</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Observaciones:</strong> Dieta blanda durante 7 días. Evitar alimentos grasos.</p>
+                                <p style="margin: 0;"><strong>Próximo Control:</strong> 28/11/2025</p>
+                            </div>
+                        </div>
+
+                        <!-- Atención 2 -->
+                        <div class="timeline-item">
+                            <div class="card" style="margin: 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-md);">
+                                    <div>
+                                        <h4 style="color: var(--primary); margin-bottom: var(--space-sm);">15/09/2025</h4>
+                                        <p class="text-muted" style="margin: 0;">Dr. Carlos Rodríguez</p>
+                                    </div>
+                                    <button class="btn btn-secondary" style="padding: 6px 12px; min-width: auto;">Ver Detalle</button>
+                                </div>
+                                
+                                <p style="margin-bottom: var(--space-sm);"><strong>Diagnóstico:</strong> Vacunación antirrábica anual</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Tratamiento:</strong> Vacuna antirrábica administrada. Próximo refuerzo en 1 año.</p>
+                                <p style="margin: 0;"><strong>Observaciones:</strong> Paciente en buen estado general. Peso: 32kg.</p>
+                            </div>
+                        </div>
+
+                        <!-- Atención 3 -->
+                        <div class="timeline-item">
+                            <div class="card" style="margin: 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-md);">
+                                    <div>
+                                        <h4 style="color: var(--primary); margin-bottom: var(--space-sm);">10/06/2025</h4>
+                                        <p class="text-muted" style="margin: 0;">Dra. María López</p>
+                                    </div>
+                                    <button class="btn btn-secondary" style="padding: 6px 12px; min-width: auto;">Ver Detalle</button>
+                                </div>
+                                
+                                <p style="margin-bottom: var(--space-sm);"><strong>Diagnóstico:</strong> Control general de salud</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Tratamiento:</strong> Desparasitación interna con Drontal Plus.</p>
+                                <p style="margin: 0;"><strong>Observaciones:</strong> Examen físico normal. Vacunas al día.</p>
+                            </div>
+                        </div>
+
+                        <!-- Atención 4 -->
+                        <div class="timeline-item">
+                            <div class="card" style="margin: 0;">
+                                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: var(--space-md);">
+                                    <div>
+                                        <h4 style="color: var(--primary); margin-bottom: var(--space-sm);">20/03/2025</h4>
+                                        <p class="text-muted" style="margin: 0;">Dr. Carlos Rodríguez</p>
+                                    </div>
+                                    <button class="btn btn-secondary" style="padding: 6px 12px; min-width: auto;">Ver Detalle</button>
+                                </div>
+                                
+                                <p style="margin-bottom: var(--space-sm);"><strong>Diagnóstico:</strong> Otitis externa leve</p>
+                                <p style="margin-bottom: var(--space-sm);"><strong>Tratamiento:</strong> Limpieza de oídos. Otiderm gotas, 3 gotas en cada oído, 2 veces al día por 10 días.</p>
+                                <p style="margin: 0;"><strong>Observaciones:</strong> Infección leve, respuesta favorable al tratamiento.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Recetas -->
+            <div id="tab-recetas" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Recetas Médicas</h3>
+                    </div>
+
+                    <div class="table-container">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Fecha</th>
+                                    <th>Diagnóstico</th>
+                                    <th>Medicamentos</th>
+                                    <th>Veterinario</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td>18/11/2025</td>
+                                    <td>Gastritis aguda</td>
+                                    <td>Omeprazol, Metoclopramida</td>
+                                    <td>Dr. Rodríguez</td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; min-width: auto;">👁️ Ver</button>
+                                        <button class="btn btn-primary" style="padding: 6px 12px; min-width: auto;">🖨️ Imprimir</button>
+                                    </td>
+                                </tr>
+                                <tr>
+                                    <td>20/03/2025</td>
+                                    <td>Otitis externa</td>
+                                    <td>Otiderm gotas</td>
+                                    <td>Dr. Rodríguez</td>
+                                    <td>
+                                        <button class="btn btn-secondary" style="padding: 6px 12px; min-width: auto;">👁️ Ver</button>
+                                        <button class="btn btn-primary" style="padding: 6px 12px; min-width: auto;">🖨️ Imprimir</button>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Documentos -->
+            <div id="tab-documentos" class="tab-content">
+                <div class="card">
+                    <div class="card-header" style="display: flex; justify-content: space-between; align-items: center;">
+                        <h3 class="card-title">Documentos y Archivos</h3>
+                        <button class="btn btn-primary">📎 Subir Documento</button>
+                    </div>
+
+                    <div class="alert alert-info">
+                        📂 Aquí se almacenan radiografías, exámenes de laboratorio y otros documentos relacionados al paciente.
+                    </div>
+
+                    <div style="text-align: center; padding: var(--space-2xl); color: var(--gray-500);">
+                        <div style="font-size: 64px; margin-bottom: var(--space-md);">📄</div>
+                        <p>No hay documentos adjuntos para este paciente</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const usuario = verificarAutenticacion();
+            if (!usuario) return;
+
+            // Configurar navegación según rol
+            const navMenu = document.getElementById('navMenu');
+            const logoLink = document.getElementById('logoLink');
+            const dashboardLink = document.getElementById('dashboardLink');
+
+            if (usuario.rol === 'asistente') {
+                logoLink.href = 'dashboard-asistente.html';
+                dashboardLink.href = 'dashboard-asistente.html';
+                navMenu.innerHTML = `
+                    <a href="dashboard-asistente.html" class="nav-item">
+                        <i>📊</i> Dashboard
+                    </a>
+                    <a href="crear-ficha.html" class="nav-item">
+                        <i>📋</i> Fichas
+                    </a>
+                    <a href="agenda.html" class="nav-item">
+                        <i>📅</i> Agenda
+                    </a>
+                    <a href="busqueda.html" class="nav-item">
+                        <i>🔍</i> Búsqueda
+                    </a>
+                `;
+            } else if (usuario.rol === 'veterinario') {
+                logoLink.href = 'dashboard-veterinario.html';
+                dashboardLink.href = 'dashboard-veterinario.html';
+                navMenu.innerHTML = `
+                    <a href="dashboard-veterinario.html" class="nav-item">
+                        <i>📊</i> Dashboard
+                    </a>
+                    <a href="registro-atencion.html" class="nav-item">
+                        <i>🩺</i> Atenciones
+                    </a>
+                    <a href="generar-receta.html" class="nav-item">
+                        <i>💊</i> Recetas
+                    </a>
+                    <a href="busqueda.html" class="nav-item">
+                        <i>🔍</i> Búsqueda
+                    </a>
+                `;
+            }
+
+            // Si hay hash en URL, activar ese tab
+            const hash = window.location.hash.substring(1);
+            if (hash) {
+                cambiarTab(hash);
+            }
+        });
+
+        function cambiarTab(tabName) {
+            // Desactivar todos los tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+
+            // Activar tab seleccionado
+            event.target?.classList.add('active');
+            document.getElementById(`tab-${tabName}`).classList.add('active');
+
+            // Actualizar hash en URL
+            window.location.hash = tabName;
+        }
+    </script>
+</body>
+</html>

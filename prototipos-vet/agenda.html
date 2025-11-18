@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VetCare - Agenda de Citas</title>
+    <link rel="stylesheet" href="css/styles.css">
+    <style>
+        .calendar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: var(--space-xl);
+            padding: var(--space-lg);
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .calendar-controls {
+            display: flex;
+            gap: var(--space-md);
+            align-items: center;
+        }
+
+        .view-selector {
+            display: flex;
+            gap: var(--space-sm);
+            background: var(--gray-100);
+            padding: 4px;
+            border-radius: var(--radius-md);
+        }
+
+        .view-btn {
+            padding: 8px 16px;
+            background: transparent;
+            border: none;
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .view-btn.active {
+            background: white;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .calendar-week {
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            overflow: hidden;
+        }
+
+        .week-header {
+            display: grid;
+            grid-template-columns: 80px repeat(6, 1fr);
+            background: var(--gray-50);
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        .day-header {
+            padding: var(--space-md);
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .day-header.today {
+            background: var(--primary-light);
+            color: var(--primary);
+        }
+
+        .calendar-grid {
+            display: grid;
+            grid-template-columns: 80px repeat(6, 1fr);
+        }
+
+        .time-slot {
+            padding: var(--space-md);
+            text-align: center;
+            font-size: 14px;
+            color: var(--gray-600);
+            border-right: 1px solid var(--gray-200);
+            border-bottom: 1px solid var(--gray-100);
+            background: var(--gray-50);
+        }
+
+        .day-column {
+            border-right: 1px solid var(--gray-200);
+            border-bottom: 1px solid var(--gray-100);
+            min-height: 60px;
+            padding: 4px;
+            position: relative;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .day-column:hover {
+            background: var(--gray-50);
+        }
+
+        .day-column.disabled {
+            background: repeating-linear-gradient(
+                45deg,
+                #fafafa,
+                #fafafa 10px,
+                #f0f0f0 10px,
+                #f0f0f0 20px
+            );
+            cursor: not-allowed;
+        }
+
+        .appointment {
+            background: var(--primary);
+            color: white;
+            padding: 6px 8px;
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            margin-bottom: 4px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .appointment:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .appointment.confirmada {
+            background: var(--success);
+        }
+
+        .appointment.pendiente {
+            background: var(--warning);
+        }
+
+        .appointment.completada {
+            background: var(--gray-400);
+        }
+
+        .appointment.cancelada {
+            background: var(--error);
+            opacity: 0.6;
+        }
+
+        .appointment-name {
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+
+        .appointment-owner {
+            opacity: 0.9;
+            font-size: 11px;
+        }
+
+        .filters-bar {
+            display: flex;
+            gap: var(--space-md);
+            align-items: center;
+            padding: var(--space-lg);
+            background: white;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-sm);
+            margin-bottom: var(--space-lg);
+        }
+
+        .legend {
+            display: flex;
+            gap: var(--space-lg);
+            padding: var(--space-md);
+            background: var(--gray-50);
+            border-radius: var(--radius-md);
+            font-size: 14px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: var(--space-sm);
+        }
+
+        .legend-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="page-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <a href="dashboard-asistente.html" class="sidebar-logo">
+                🐾 VetCare
+            </a>
+            
+            <nav class="sidebar-nav">
+                <a href="dashboard-asistente.html" class="nav-item">
+                    <i>📊</i> Dashboard
+                </a>
+                <a href="crear-ficha.html" class="nav-item">
+                    <i>📋</i> Fichas
+                </a>
+                <a href="agenda.html" class="nav-item active">
+                    <i>📅</i> Agenda
+                </a>
+                <a href="busqueda.html" class="nav-item">
+                    <i>🔍</i> Búsqueda
+                </a>
+            </nav>
+            
+            <div style="margin-top: auto; padding-top: var(--space-lg); border-top: 1px solid var(--gray-200);">
+                <a href="#" class="nav-item">
+                    <i>⚙️</i> Mi Perfil
+                </a>
+                <a href="login.html" class="nav-item" onclick="cerrarSesion()">
+                    <i>🚪</i> Cerrar Sesión
+                </a>
+            </div>
+        </aside>
+
+        <!-- Contenido Principal -->
+        <main class="main-content">
+            <div class="breadcrumb">
+                <div class="breadcrumb-item">
+                    <a href="dashboard-asistente.html">Dashboard</a>
+                </div>
+                <div class="breadcrumb-item">
+                    Agenda de Citas
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-xl);">
+                <h1>Agenda de Citas</h1>
+                <button class="btn btn-primary" onclick="mostrarModal('modalNuevaCita')">
+                    ➕ Nueva Cita
+                </button>
+            </div>
+
+            <!-- Controles del Calendario -->
+            <div class="calendar-header">
+                <div class="calendar-controls">
+                    <button class="btn btn-secondary" onclick="cambiarSemana(-1)">← Anterior</button>
+                    <button class="btn btn-secondary" onclick="irHoy()">Hoy</button>
+                    <button class="btn btn-secondary" onclick="cambiarSemana(1)">Siguiente →</button>
+                </div>
+
+                <h2 id="semanaActual" style="margin: 0;">20 - 25 Noviembre 2025</h2>
+
+                <div class="view-selector">
+                    <button class="view-btn" onclick="cambiarVista('dia')">Día</button>
+                    <button class="view-btn active" onclick="cambiarVista('semana')">Semana</button>
+                    <button class="view-btn" onclick="cambiarVista('mes')">Mes</button>
+                </div>
+            </div>
+
+            <!-- Filtros -->
+            <div class="filters-bar">
+                <div style="flex: 1;">
+                    <label class="form-label" style="margin-bottom: var(--space-sm);">Veterinario</label>
+                    <select class="form-control" id="filtroVeterinario" onchange="filtrarCitas()">
+                        <option value="">Todos</option>
+                        <option value="dr-rodriguez">Dr. Rodríguez</option>
+                        <option value="dra-lopez">Dra. López</option>
+                    </select>
+                </div>
+
+                <div style="flex: 1;">
+                    <label class="form-label" style="margin-bottom: var(--space-sm);">Estado</label>
+                    <select class="form-control" id="filtroEstado" onchange="filtrarCitas()">
+                        <option value="">Todos</option>
+                        <option value="confirmada">Confirmada</option>
+                        <option value="pendiente">Pendiente</option>
+                        <option value="completada">Completada</option>
+                        <option value="cancelada">Cancelada</option>
+                    </select>
+                </div>
+
+                <div style="flex: 2;">
+                    <label class="form-label" style="margin-bottom: var(--space-sm);">Buscar</label>
+                    <input 
+                        type="text" 
+                        class="form-control" 
+                        id="buscarCita"
+                        placeholder="Buscar por mascota o dueño..."
+                        oninput="filtrarCitas()"
+                    >
+                </div>
+            </div>
+
+            <!-- Leyenda -->
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--success);"></div>
+                    <span>Confirmada</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--warning);"></div>
+                    <span>Pendiente</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--gray-400);"></div>
+                    <span>Completada</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: var(--error);"></div>
+                    <span>Cancelada</span>
+                </div>
+            </div>
+
+            <!-- Calendario Semanal -->
+            <div class="calendar-week">
+                <div class="week-header">
+                    <div class="day-header"></div>
+                    <div class="day-header today">
+                        LUN<br>
+                        <span style="font-size: 20px;">20</span>
+                    </div>
+                    <div class="day-header">
+                        MAR<br>
+                        <span style="font-size: 20px;">21</span>
+                    </div>
+                    <div class="day-header">
+                        MIÉ<br>
+                        <span style="font-size: 20px;">22</span>
+                    </div>
+                    <div class="day-header">
+                        JUE<br>
+                        <span style="font-size: 20px;">23</span>
+                    </div>
+                    <div class="day-header">
+                        VIE<br>
+                        <span style="font-size: 20px;">24</span>
+                    </div>
+                    <div class="day-header">
+                        SÁB<br>
+                        <span style="font-size: 20px;">25</span>
+                    </div>
+                </div>
+
+                <div class="calendar-grid" id="calendarGrid">
+                    <!-- Se generará dinámicamente con JavaScript -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal: Nueva Cita -->
+    <div class="modal-overlay" id="modalNuevaCita">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Nueva Cita</h3>
+                <button class="modal-close" onclick="ocultarModal('modalNuevaCita')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="formNuevaCita">
+                    <div class="form-group">
+                        <label class="form-label required">Buscar Ficha</label>
+                        <input 
+                            type="text" 
+                            id="buscarFicha" 
+                            class="form-control" 
+                            placeholder="Buscar por RUT, nombre de mascota o chip..."
+                            list="fichasList"
+                        >
+                        <datalist id="fichasList">
+                            <option value="Rocky - Juan Pérez (12.345.678-9)">
+                            <option value="Luna - Ana Silva (15.555.666-7)">
+                            <option value="Max - Pedro Gómez (18.888.999-0)">
+                        </datalist>
+                        <span class="form-help">Seleccione la ficha del paciente</span>
+                    </div>
+
+                    <div id="fichaSeleccionada" class="hidden" style="background: var(--gray-50); padding: var(--space-md); border-radius: var(--radius-md); margin-bottom: var(--space-lg);">
+                        <p style="margin-bottom: var(--space-sm);"><strong>Seleccionado:</strong></p>
+                        <p style="margin: 0;" id="infoFicha">Rocky - Juan Pérez (12.345.678-9)</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="fechaCita">Fecha</label>
+                        <input 
+                            type="date" 
+                            id="fechaCita" 
+                            class="form-control"
+                            min=""
+                            required
+                        >
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="horaCita">Hora</label>
+                        <select id="horaCita" class="form-control" required>
+                            <option value="">Seleccione hora...</option>
+                        </select>
+                        <span class="form-help">Horario de atención: Lun-Sáb 09:00-18:00</span>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required" for="veterinarioCita">Veterinario</label>
+                        <select id="veterinarioCita" class="form-control" required>
+                            <option value="">Seleccione veterinario...</option>
+                            <option value="dr-rodriguez">Dr. Carlos Rodríguez</option>
+                            <option value="dra-lopez">Dra. María López</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label" for="motivoCita">Motivo (Opcional)</label>
+                        <textarea 
+                            id="motivoCita" 
+                            class="form-control" 
+                            rows="2"
+                            placeholder="Ej: Vacunación, control general..."
+                        ></textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="ocultarModal('modalNuevaCita')">Cancelar</button>
+                <button class="btn btn-primary" onclick="agendarCita()">Agendar Cita</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Detalle de Cita -->
+    <div class="modal-overlay" id="modalDetalleCita">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Detalle de Cita</h3>
+                <button class="modal-close" onclick="ocultarModal('modalDetalleCita')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div style="background: var(--gray-50); padding: var(--space-lg); border-radius: var(--radius-md); margin-bottom: var(--space-lg);">
+                    <h4 style="color: var(--primary); margin-bottom: var(--space-md);">🐕 <span id="detalleMascota">Rocky</span></h4>
+                    <p style="margin-bottom: var(--space-sm);"><strong>Dueño:</strong> <span id="detalleDueno">Juan Pérez</span></p>
+                    <p style="margin-bottom: var(--space-sm);"><strong>RUT:</strong> <span id="detalleRut">12.345.678-9</span></p>
+                    <p style="margin-bottom: var(--space-sm);"><strong>Teléfono:</strong> <span id="detalleTelefono">+56 9 1234 5678</span></p>
+                </div>
+
+                <p style="margin-bottom: var(--space-sm);"><strong>Fecha:</strong> <span id="detalleFecha">20/11/2025</span></p>
+                <p style="margin-bottom: var(--space-sm);"><strong>Hora:</strong> <span id="detalleHora">09:00</span></p>
+                <p style="margin-bottom: var(--space-sm);"><strong>Veterinario:</strong> <span id="detalleVeterinario">Dr. Rodríguez</span></p>
+                <p style="margin-bottom: var(--space-sm);"><strong>Motivo:</strong> <span id="detalleMotivo">Control general</span></p>
+                <p style="margin-bottom: 0;"><strong>Estado:</strong> <span class="badge badge-success" id="detalleEstado">Confirmada</span></p>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-danger" onclick="cancelarCita()">Cancelar Cita</button>
+                <button class="btn btn-secondary" onclick="mostrarModalEditar()">Editar</button>
+                <button class="btn btn-primary" onclick="ocultarModal('modalDetalleCita')">Cerrar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Editar Cita -->
+    <div class="modal-overlay" id="modalEditarCita">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Editar Cita</h3>
+                <button class="modal-close" onclick="ocultarModal('modalEditarCita')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="formEditarCita">
+                    <div class="form-group">
+                        <label class="form-label required">Fecha</label>
+                        <input type="date" id="editarFecha" class="form-control" value="2025-11-20" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">Hora</label>
+                        <select id="editarHora" class="form-control" required>
+                            <option value="09:00" selected>09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label required">Veterinario</label>
+                        <select id="editarVeterinario" class="form-control" required>
+                            <option value="dr-rodriguez" selected>Dr. Rodríguez</option>
+                            <option value="dra-lopez">Dra. López</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Motivo</label>
+                        <textarea id="editarMotivo" class="form-control" rows="2">Control general</textarea>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="ocultarModal('modalEditarCita')">Cancelar</button>
+                <button class="btn btn-primary" onclick="guardarEdicion()">Guardar Cambios</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js"></script>
+    <script src="js/agenda.js"></script>
+</body>
+</html>
